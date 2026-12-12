@@ -1,0 +1,26 @@
+# Cloudflare Worker —— 服务状态探活（status-probe）
+# 部署：npx wrangler deploy -c worker/wrangler.toml
+#
+# 角色：只做「定时探测 + 写 Upstash」，不托管任何页面。
+#       状态页在 Vercel：https://status.blacknet.cc.cd/bnet
+#       数据接口：      https://status.blacknet.cc.cd/api/bnet/status
+#
+# 不绑自定义域：探活只走 Cron，不需要对外路由，也就不会跟
+# status.blacknet.cc.cd 的 Vercel CNAME 冲突。调试用 workers.dev 即可。
+name = "status-probe"
+main = "status-probe.js"
+compatibility_date = "2025-04-01"
+
+# 保留面板上另配的变量，避免 deploy 覆盖
+keep_vars = true
+
+workers_dev = true
+
+# 每 2 分钟一次（免费版最小粒度 1 分钟，2 分钟是为了省 Upstash 命令数）
+[triggers]
+crons = ["*/2 * * * *"]
+
+# 环境变量（用 secret 存，不要写在这里）：
+#   npx wrangler secret put UPSTASH_REDIS_REST_URL   -c worker/wrangler.toml
+#   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN -c worker/wrangler.toml
+# 值必须与 Vercel 项目里的 UPSTASH_REDIS_REST_* 指向同一个库，否则页面读不到数据。

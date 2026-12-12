@@ -1,0 +1,317 @@
+/* ============================================================
+   服务状态页样式
+   ------------------------------------------------------------
+   全部沿用主站设计令牌（assets/site.css 的配色 / 圆角 / 阴影 / 字体），
+   但 .st-* 这一套已独立演进：主站 §10 是早年托管状态页时的旧结构（div 网格），
+   这里换成 SVG 细条 + 状态徽章 + 详情块，**不要再按「两边一起改」处理**。
+   差异只有两处：
+     1. 深色改用 prefers-color-scheme 跟随系统（独立项目没有主题按钮）
+     2. 末尾新增 .st-foot（原来用主站页脚，这里简化成一行小字）
+   ============================================================ */
+
+/* ---------- 设计令牌（同 assets/site.css §1） ---------- */
+:root{
+  --bg:#ffffff;
+  --paper:#f7f6f3;
+  --paper-2:#f0eee9;
+  --ink:#0f1216;
+  --ink-2:#3b414b;
+  --muted:#737a86;
+  --line:#e8e5dd;
+  --line-2:#dcd8cf;
+  --accent:#c8102e;
+  --accent-soft:#fdecef;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow-1:0 1px 2px rgba(15,18,22,.04),0 2px 10px rgba(15,18,22,.05);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;
+  --serif:'Noto Sans SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB',system-ui,sans-serif;
+  --sans:'Inter','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1014;
+    --paper:#151922;
+    --paper-2:#1b2029;
+    --ink:#f3f4f6;
+    --ink-2:#c9ced8;
+    --muted:#8b93a1;
+    --line:#242a35;
+    --line-2:#2f3644;
+    --accent:#ff5470;
+    --accent-soft:#2a1620;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.35);
+  }
+}
+
+/* ---------- 基础 ---------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--sans)}
+::selection{background:var(--accent);color:#fff}
+.muted{color:var(--muted)}
+
+.page-wrap{max-width:860px;margin:0 auto;padding:44px 24px 0}
+.page-wrap h1{font-family:var(--serif);font-size:38px;font-weight:900;margin:0 0 10px;letter-spacing:-.015em}
+.page-wrap .sub-lede{color:var(--muted);font-size:15px;margin:0 0 26px;text-wrap:balance}
+
+/* 按钮（同 assets/site.css §2） */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:10px;
+  font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:.2s;white-space:nowrap;
+}
+.btn-ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
+.btn-ghost:hover{background:var(--paper);border-color:var(--muted)}
+.btn-sm{height:34px;padding:0 14px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+/* ---------- 服务状态页（同 assets/site.css §10） ---------- */
+.st-page{max-width:960px;padding-bottom:44px}
+.st-head{margin-bottom:22px}
+
+/* 总体横幅 */
+.st-banner{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-left-width:4px;border-radius:var(--radius);padding:18px 20px;background:var(--paper);margin:0 0 14px;transition:background .25s,border-color .25s}
+.st-banner-dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--muted);box-shadow:0 0 0 4px rgba(115,122,134,.16)}
+.st-banner-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.st-banner-text strong{font-family:var(--serif);font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.st-banner-text span{font-size:13.5px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.st-banner[data-state="up"]{border-left-color:#16a34a;background:rgba(22,163,74,.07)}
+.st-banner[data-state="up"] .st-banner-dot{background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.16)}
+.st-banner[data-state="warn"]{border-left-color:#d97706;background:rgba(217,119,6,.08)}
+.st-banner[data-state="warn"] .st-banner-dot{background:#d97706;box-shadow:0 0 0 4px rgba(217,119,6,.16)}
+.st-banner[data-state="slow"]{border-left-color:#d97706;background:rgba(217,119,6,.08)}
+.st-banner[data-state="slow"] .st-banner-dot{background:#d97706;box-shadow:0 0 0 4px rgba(217,119,6,.16)}
+.st-banner[data-state="down"]{border-left-color:var(--accent);background:var(--accent-soft)}
+.st-banner[data-state="down"] .st-banner-dot{background:var(--accent);box-shadow:0 0 0 4px rgba(200,16,46,.16);animation:pulse 1.6s infinite}
+.st-banner[data-state="unknown"]{border-left-color:var(--line-2)}
+
+/* 工具条 */
+.st-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 18px}
+.st-toolbar .st-sep{opacity:.5}
+.st-refresh{margin-left:auto}
+
+/* 细条图例：把 4 种格子含义写在列表上方，不用去猜颜色 */
+.st-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px;color:var(--muted);margin:0 0 14px}
+.st-key span{display:inline-flex;align-items:center;gap:5px}
+.st-key i{display:inline-block;width:9px;height:12px;border-radius:2px}
+.st-key .k-up{background:#16a34a;opacity:.88}
+.st-key .k-slow{background:#d97706;opacity:.85}
+.st-key .k-minor{background:#eab308;opacity:.9}
+.st-key .k-down{background:var(--accent);opacity:.88}
+.st-key .k-gap{background:var(--line)}
+.st-key .st-key-note{color:var(--muted);opacity:.85}
+@media (prefers-color-scheme: dark){.st-key .k-slow{background:#fbbf24}.st-key .k-minor{background:#facc15}}
+
+/* 服务卡片 */
+.st-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+/* 分组小标题（主站页面 / 书阁页面 / 接口与数据 / 外部依赖） */
+.st-list > .st-group{
+  display:flex;align-items:baseline;gap:10px;
+  font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);
+  margin:8px 0 -4px;padding-left:2px;
+}
+.st-list > .st-group:first-child{margin-top:0}
+.st-gcount{font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--muted);opacity:.85}
+.st-gcount b{font-weight:700;color:var(--accent);opacity:1}
+.st-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:16px 18px;transition:border-color .2s,box-shadow .2s}
+.st-card:hover{border-color:var(--line-2);box-shadow:var(--shadow-1)}
+.st-card-head{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center}
+.st-dot{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.st-card[data-state="up"] .st-dot{background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.12)}
+.st-card[data-state="slow"] .st-dot{background:#d97706;box-shadow:0 0 0 4px rgba(217,119,6,.14)}
+.st-card[data-state="down"] .st-dot{background:var(--accent);box-shadow:0 0 0 4px rgba(200,16,46,.12);animation:pulse 1.6s infinite}
+.st-card-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-name{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.4}
+.st-url{font-size:12.5px;color:var(--muted);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.st-url:hover{color:var(--accent)}
+.st-card-stat{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-variant-numeric:tabular-nums;min-width:0}
+.st-ms{font-size:13px;font-weight:600;color:var(--ink-2);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-card[data-state="down"] .st-ms{color:var(--accent)}
+.st-card[data-state="slow"] .st-ms{color:#b45309}
+.st-rate{font-size:12px;color:var(--muted)}
+
+/* 状态徽章：卡面上直接写「超时 / 5xx / 解析失败」，不靠颜色猜 */
+.st-lv{
+  display:inline-block;padding:1px 7px 2px;border-radius:6px;
+  font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  background:var(--paper-2);color:var(--ink-2);
+}
+.st-lv[data-lv="up"]{background:rgba(22,163,74,.12);color:#15803d}
+.st-lv[data-lv="slow"]{background:rgba(217,119,6,.14);color:#b45309}
+.st-lv[data-lv="timeout"],.st-lv[data-lv="dns"],.st-lv[data-lv="tls"],
+.st-lv[data-lv="connect"],.st-lv[data-lv="http4"],.st-lv[data-lv="http5"],
+.st-lv[data-lv="error"],.st-lv[data-lv="down"]{background:rgba(200,16,46,.1);color:#b91c1c}
+
+/* 角色行：分类（页面/接口/资源/外部）+ 该状态的含义 */
+.st-role{display:flex;align-items:center;gap:8px;margin:7px 0 0;min-width:0}
+.st-role-tag{
+  flex:none;padding:0 6px;border:1px solid var(--line-2);border-radius:5px;
+  font-size:11px;font-weight:600;line-height:1.6;color:var(--muted);
+}
+.st-role-desc{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-card[data-state="down"] .st-role-desc{color:#b91c1c}
+.st-card[data-state="slow"] .st-role-desc{color:#b45309}
+
+/* 异常详情：默认就展开，不用点、不用悬停 */
+.st-detail{
+  margin:10px 0 0;padding:9px 11px;border-radius:9px;
+  border:1px solid var(--line);background:var(--paper);
+  display:flex;flex-direction:column;gap:3px;min-width:0;
+}
+.st-detail[data-lv="slow"]{border-color:rgba(217,119,6,.32);background:rgba(217,119,6,.06)}
+.st-detail[data-lv="timeout"],.st-detail[data-lv="dns"],.st-detail[data-lv="tls"],
+.st-detail[data-lv="connect"],.st-detail[data-lv="http4"],.st-detail[data-lv="http5"],
+.st-detail[data-lv="error"],.st-detail[data-lv="down"]{border-color:rgba(200,16,46,.24);background:rgba(200,16,46,.05)}
+.st-detail-main{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.st-detail-main b{font-weight:700;color:var(--ink)}
+.st-detail[data-lv="slow"] .st-detail-main b{color:#b45309}
+.st-detail[data-lv="timeout"] .st-detail-main b,.st-detail[data-lv="dns"] .st-detail-main b,
+.st-detail[data-lv="tls"] .st-detail-main b,.st-detail[data-lv="connect"] .st-detail-main b,
+.st-detail[data-lv="http4"] .st-detail-main b,.st-detail[data-lv="http5"] .st-detail-main b,
+.st-detail[data-lv="error"] .st-detail-main b,.st-detail[data-lv="down"] .st-detail-main b{color:var(--accent)}
+.st-detail-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-detail-err{
+  display:block;margin:1px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;
+  color:var(--ink-2);overflow-wrap:anywhere;word-break:break-word;
+  max-height:3em;overflow:hidden;
+}
+
+/* 24 小时竖细条：一格 = 一个探测点（2 分钟），24 小时正好 720 格，
+   条 3px / 间隔 2px，整条约 3.6k px 放不进卡片 → 外层横向滚动，默认停在最右（最新）。
+   所有卡片的滚动位置由 app.js 同步，时间轴上下对齐。 */
+.st-bars-wrap{
+  margin:12px 0 0;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;
+  scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
+}
+.st-bars-wrap::-webkit-scrollbar{height:6px}
+.st-bars-wrap::-webkit-scrollbar-track{background:transparent}
+.st-bars-wrap::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.st-bars{--c-up:#16a34a;--c-slow:#d97706;--c-minor:#eab308;--c-down:var(--accent);--c-gap:var(--line);display:block;height:24px;margin:0}
+.st-bars rect{opacity:.92}
+.st-bars rect[fill="var(--c-up)"]{opacity:.88}
+.st-bars rect[fill="var(--c-slow)"]{opacity:.85}
+.st-bars rect[fill="var(--c-minor)"]{opacity:.9}
+.st-bars rect[fill="var(--c-gap)"]{opacity:.45}
+@media (prefers-color-scheme: dark){
+  .st-bars{--c-up:#4ade80;--c-slow:#fbbf24;--c-minor:#facc15}
+}
+
+/* 即时浮窗（替代原生 title 的延迟提示） */
+.st-tip{
+  position:fixed;left:0;top:0;z-index:99;padding:7px 10px;border-radius:8px;
+  font-size:12px;line-height:1.5;white-space:pre-line;max-width:300px;
+  background:#0f1216;color:#f3f4f6;border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  pointer-events:none;opacity:0;transform:translateY(3px);
+  transition:opacity .1s ease,transform .1s ease;
+}
+.st-tip.on{opacity:1;transform:none}
+@media (prefers-color-scheme: dark){
+  .st-tip{background:#f3f4f6;color:#0f1216;border-color:rgba(0,0,0,.1);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+}
+
+/* 近 24 小时故障记录 */
+.st-outages{margin:30px 0 0;border-top:1px solid var(--line);padding-top:24px}
+.st-olog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.st-olog-row{
+  display:grid;grid-template-columns:minmax(84px,140px) minmax(0,1fr) auto;
+  gap:12px;align-items:baseline;padding:8px 12px;font-size:12.5px;
+  border-top:1px solid var(--line);
+}
+.st-olog-row:first-child{border-top:0}
+.st-olog-name{font-weight:650;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-olog-time{font-family:var(--mono);font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.st-olog-dur{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-olog-empty,.st-olog-more{padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.st-olog-more{border-top:1px solid var(--line)}
+
+/* 近 7 天可用率：每个服务一项，项内横排 7 天的色块 */
+.st-week{margin:34px 0 0;border-top:1px solid var(--line);padding-top:26px}
+.st-h2{font-family:var(--serif);font-size:22px;font-weight:800;margin:0 0 14px;letter-spacing:-.01em}
+/* 一行排多项：宽屏 2 项、更宽 3 项，窄屏自动降为 1 项 */
+.st-week-list{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;
+}
+.st-wrow{
+  display:block;padding:10px 12px 11px;
+  border:1px solid var(--line);border-radius:10px;background:var(--bg);
+}
+.st-wname{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-wcells{display:flex;gap:4px}
+
+/* 单个可用率色块：上为日期，下为数值 + 单位 */
+.st-wcell{
+  flex:1 1 0;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:36px;border-radius:7px;cursor:default;
+  font-variant-numeric:tabular-nums;line-height:1.14;
+}
+.st-wcell .d{font-size:9px;font-style:normal;font-weight:500;opacity:.62}
+.st-wcell b{font-size:12.5px;font-weight:650;white-space:nowrap}
+.st-wcell b .pu{font-size:9.5px;font-weight:600;font-style:normal;opacity:.7;margin-left:1px}
+.st-wcell.ok{background:rgba(22,163,74,.13);color:#15803d}
+.st-wcell.minor{background:rgba(250,204,21,.24);color:#a16207}
+.st-wcell.mid{background:rgba(234,88,12,.16);color:#c2410c}
+.st-wcell.bad{background:rgba(200,16,46,.12);color:#b91c1c}
+.st-wcell.none{background:var(--paper-2);color:var(--muted)}
+.st-wcell.none b{font-weight:500}
+@media (prefers-color-scheme: dark){
+  .st-wcell.ok{background:rgba(74,222,128,.14);color:#4ade80}
+  .st-wcell.minor{background:rgba(250,204,21,.2);color:#facc15}
+  .st-wcell.mid{background:rgba(251,146,60,.18);color:#fb923c}
+  .st-wcell.bad{background:rgba(248,113,113,.16);color:#f87171}
+}
+
+/* 图例 */
+.st-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:-6px 0 14px}
+.st-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.st-legend .lg-ok{background:rgba(22,163,74,.35)}
+.st-legend .lg-minor{background:rgba(250,204,21,.62)}
+.st-legend .lg-mid{background:rgba(234,88,12,.42)}
+.st-legend .lg-bad{background:rgba(200,16,46,.35)}
+.st-legend .lg-none{background:var(--paper-2);border:1px solid var(--line)}
+
+/* 页脚：原来跟着主站页脚走，独立项目后简化成一行小字 */
+.st-foot{margin:40px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted)}
+.st-foot a{border-bottom:1px solid transparent}
+.st-foot a:hover{color:var(--ink);border-bottom-color:var(--line-2)}
+.st-foot .st-sep{opacity:.5}
+
+@media (max-width:760px){
+  .st-page{padding-left:16px;padding-right:16px}
+  .st-card{padding:14px 15px}
+  .st-card-head{grid-template-columns:12px minmax(0,1fr)}
+  .st-card-stat{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:8px;min-width:0}
+  .st-ms{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .st-list > .st-group{margin-top:6px}
+  .st-banner{padding:15px 16px;gap:12px}
+  .page-wrap{padding-left:16px;padding-right:16px}
+  .page-wrap h1{font-size:30px}
+  .st-head{margin-bottom:18px}
+  /* 窄屏：一行 1 项，色块随宽度均分，7 天并排仍不换行、不溢出 */
+  .st-week-list{grid-template-columns:1fr;gap:8px}
+  .st-wrow{padding:9px 10px 10px}
+  .st-wname{font-size:12px;margin-bottom:7px}
+  .st-wcells{gap:3px}
+  .st-wcell{height:32px;border-radius:6px}
+  .st-wcell .d{font-size:8.5px}
+  .st-wcell b{font-size:11px}
+  .st-wcell b .pu{font-size:8.5px}
+  /* 故障记录：窄屏名字独占一行，时间与时长并排 */
+  .st-olog-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px}
+  .st-olog-name{grid-column:1/-1}
+  .st-olog-time{font-size:11.5px}
+  .st-olog-dur{font-size:11.5px}
+  .st-key{font-size:11.5px;gap:4px 10px}
+  .st-key .st-key-note{display:none}
+  .st-role-desc{font-size:11.5px}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "statusblacknet",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BlackNet 服务状态页。bnet/ 是状态页，api/bnet/status.js 是只读取数接口，worker/ 是 Cloudflare 定时探针。package.json 的 type:module 让 Vercel 以 ESM 运行 api 函数，删掉会报 exports is not defined",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "mock": "node tools/mock-status-synth.mjs",
+    "test:probe": "node tools/test-probe.mjs"
+  }
+}

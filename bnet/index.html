@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务状态 · 群档案</title>
+<meta name="description" content="群档案主站、接口、RSS 与群书阁的实时可用性。数据每 2 分钟更新一次。">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="/bnet/style.css">
+</head>
+<body>
+
+<div class="page-wrap st-page">
+
+  <header class="st-head">
+    <h1>群档案 · 运行状态</h1>
+    <p class="sub-lede">主站、接口、RSS 与书阁的可用性 · 每 2 分钟探测一次</p>
+  </header>
+
+  <div class="st-banner" id="stBanner" data-state="loading">
+    <span class="st-banner-dot"></span>
+    <div class="st-banner-text">
+      <strong id="stBannerTitle">正在读取…</strong>
+      <span id="stBannerSub">数据来自 Upstash，稍等片刻。</span>
+    </div>
+  </div>
+
+  <div class="st-toolbar">
+    <span id="stUpdated">最后检测：—</span>
+    <span class="st-sep">·</span>
+    <span id="stInterval">每 2 分钟探测</span>
+    <span class="st-sep">·</span>
+    <span id="stGran"></span>
+    <button class="btn btn-ghost btn-sm st-refresh" id="stRefresh" type="button">刷新</button>
+  </div>
+
+  <div class="st-key">
+    <span><i class="k-up"></i>正常</span>
+    <span><i class="k-slow"></i>偏慢（&gt; 1.5 秒）</span>
+    <span><i class="k-minor"></i>性能下降（该时段有失败）</span>
+    <span><i class="k-down"></i>异常</span>
+    <span><i class="k-gap"></i>无数据</span>
+    <span class="st-key-note">异常细分：超时 / 解析失败 / 证书错误 / 连接失败 / 4xx / 5xx</span>
+  </div>
+
+  <ul class="st-list" id="stList" aria-live="polite">
+    <li class="st-card" data-state="loading">
+      <div class="st-card-head"><span class="st-dot"></span><b class="st-name">正在读取服务列表…</b></div>
+    </li>
+  </ul>
+
+  <section class="st-week">
+    <h2 class="st-h2">近 7 天可用率（%）</h2>
+    <div class="st-legend">
+      <span><i class="lg-ok"></i>正常 100%</span>
+      <span><i class="lg-minor"></i>性能下降（有失败）</span>
+      <span><i class="lg-mid"></i>波动 ≥ 95%</span>
+      <span><i class="lg-bad"></i>异常 &lt; 95%</span>
+      <span><i class="lg-none"></i>无数据</span>
+    </div>
+    <ul class="st-week-list" id="stWeek">
+      <li class="st-wrow"><span class="st-wname muted">正在读取…</span></li>
+    </ul>
+  </section>
+
+  <section class="st-outages">
+    <h2 class="st-h2">近 24 小时故障记录</h2>
+    <ul class="st-olog" id="stOutageList">
+      <li class="st-olog-empty">正在读取…</li>
+    </ul>
+  </section>
+
+  <footer class="st-foot">
+    <span>2xx–3xx 记为正常，慢于 1.5 秒记为偏慢；一段时间内失败占少数记为性能下降，失败过半或 4xx/5xx 与超时、解析/连接/证书失败记为异常</span>
+    <span class="st-sep">·</span>
+    <a href="/api/bnet/status" target="_blank" rel="noopener">原始数据</a>
+    <span class="st-sep">·</span>
+    <a href="https://grp.blacknet.cc.cd/">主站</a>
+    <span class="st-sep">·</span>
+    <a href="https://book.blacknet.cc.cd/">书阁</a>
+  </footer>
+
+</div>
+
+<div class="st-tip" id="stTip" role="tooltip" aria-hidden="true"></div>
+
+<script src="/bnet/app.js" defer></script>
+</body>
+</html>
