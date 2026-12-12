@@ -50,6 +50,8 @@ Upstash Redis ── 读 ──▶ Vercel Function /api/bnet/status ──▶ �
   | `STATUS_UPSTREAM` | 否 | 另一个同类接口地址；直连 Upstash 失败时回退用它，不配就不回退 |
 
 - 也兼容 Vercel KV 的 `KV_REST_API_URL` / `KV_REST_API_TOKEN`。
+  当前线上用的是这条：Vercel 的 Upstash 集成把 `KV_REST_API_*` 注入到项目（与主站共用一个库），
+  所以那个项目里看不到手填的 `UPSTASH_*`，也不需要手动加。
 - Git 集成自动构建，`git push` 即部署。Root Directory 是根时 `vercel deploy` 也能用。
 - 自定义域：`status.blacknet.cc.cd`，DNS 走 Cloudflare 灰云（仅 DNS），CNAME 指向 Vercel 给的项目专用域名。
 
